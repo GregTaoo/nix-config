@@ -4,6 +4,7 @@
   rustPlatform,
   fetchFromGitHub,
   pkg-config,
+  makeWrapper,
   openssl,
   dbus,
   coreutils,
@@ -13,19 +14,20 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "clashtui";
-  version = "0.3.1";
+  version = "0.3.2-alpha.2";
 
   src = fetchFromGitHub {
     owner = "JohanChane";
     repo = "clashtui";
     tag = "v${version}";
-    hash = "sha256-roP252d0lO7eN2KCHiuPPI5o8QqtPWJvmeex8sAmKww=";
+    hash = "sha256-eDzLRKyP/gfUysBaBfoTERd98hiypuW+m90YTwMgN+U=";
   };
 
-  cargoHash = "sha256-7y31iZoSJ98XDiC+Akahgfp/lI5haaek6UpFtaCtGW8=";
+  cargoHash = "sha256-BSXFG+aN/iWcbNbU44b3++R9OpdmIfYvsCiWlrJGeW0=";
 
   nativeBuildInputs = [
     pkg-config
+    makeWrapper
   ];
 
   buildInputs = [
@@ -36,6 +38,12 @@ rustPlatform.buildRustPackage rec {
   postInstall = ''
     mkdir -p $out/share/clashtui
     cp -r contrib $out/share/clashtui/contrib
+  '';
+
+  postFixup = ''
+    wrapProgram $out/bin/clashtui \
+      --unset http_proxy --unset https_proxy --unset all_proxy \
+      --unset HTTP_PROXY --unset HTTPS_PROXY --unset ALL_PROXY
   '';
 
   meta = {

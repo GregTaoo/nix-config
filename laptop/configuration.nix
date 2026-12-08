@@ -89,6 +89,7 @@
 
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDnhuRDmXAdKy9x0vDrDD5rc26GLax2tHg2T8c/fBwdm gregtaoo@outlook.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA8orVg1RAjL5pPddyc3+3t1Bfp1yDsIL1LXImlKcBaF laptop-1"
     ];
   };
 
@@ -167,6 +168,11 @@
       PubkeyAuthentication = true;           # 禁止 root 登录（推荐）
     };
   };
+
+  security.pam.loginLimits = [
+    { domain = "gregtao"; type = "-"; item = "memlock"; value = "262144"; }
+    { domain = "gregtao"; type = "-"; item = "rtprio"; value = "10"; }
+  ];
 
   # List services that you want to enable:
 

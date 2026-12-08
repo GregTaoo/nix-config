@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   outputs,
@@ -7,11 +8,31 @@
   ...
 }:
 
+let
+  mihomoOverride = (pkgs.formats.yaml { }).generate "clashtui-mihomo-override.yaml" {
+    external-controller = "127.0.0.1:9090";
+    mixed-port = 7890;
+    dns = {
+      enable = true;
+      enhanced-mode = "fake-ip";
+      listen = "127.0.0.1:1053";
+      default-nameserver = [ "223.5.5.5" "119.29.29.29" ];
+      nameserver = [ "https://dns.alidns.com/dns-query" "https://doh.pub/dns-query" ];
+      fake-ip-filter = [ "+.shanghaitech.edu.cn" ];
+      nameserver-policy."+.shanghaitech.edu.cn" = "system://";
+    };
+  };
+in
 {
   home.username = settings.username;
   home.homeDirectory = "/home/${settings.username}";
 
   imports = [ ./home-modules.nix ];
+
+  home.activation.clashtuiDnsOverride = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${pkgs.coreutils}/bin/install -D -m 0644 ${mihomoOverride} \
+      "${config.home.homeDirectory}/.config/clashtui/mihomo/core_override_config.yaml"
+  '';
 
   home.packages = with pkgs; [
     cowsay
